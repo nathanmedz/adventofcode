@@ -12,10 +12,31 @@ class Solver:
                 yield line
 
     def part1(self):
-        pass
+        lines = self.parse()
+        curr = 50
+        zeros = 0
+        for line in lines:
+            dir, num = line[0], int(line[1:])
+            op = -1 if dir == "L" else 1
+            curr = (curr + (num * op)) % 100
+            if curr == 0:
+                zeros += 1
+
+        return zeros
 
     def part2(self):
-        pass
+        lines = self.parse()
+        curr = 50
+        zeros = 0
+        for line in lines:
+            dir, num = line[0], int(line[1:])
+            op = -1 if dir == "L" else 1
+            for _ in range(1, num + 1):
+                curr = (curr + op) % 100
+                if curr == 0:
+                    zeros += 1
+
+        return zeros
 
 
 if __name__ == "__main__":
