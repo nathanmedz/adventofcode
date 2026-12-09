@@ -1,5 +1,4 @@
 import argparse
-from itertools import product
 
 from helpers.solver_base import SolverBase
 
@@ -8,40 +7,30 @@ class Solver(SolverBase):
     def __init__(self, test=False):
         self.test = test
 
-    def verify(self, instruction, barcode):
-        built = instruction * (len(barcode) // len(instruction) + 1)
-        for i, char in enumerate(barcode):
-            if built[i] != char and char != "?" and built[i] != "?":
-                return False
+    def possible(self, length, line):
+        for i in range(length):
+            instruction = "?"
+            for j in range(i, len(line), length):
+                char = line[j]
+                if char == "?":
+                    continue
+                elif instruction == "?":
+                    instruction = char
+                elif instruction != char:
+                    return False
         return True
 
-    def min_instructions(self, line):
-        needed = set(list(line.replace("?", "")))
-
-        if len(needed) <= 1:
-            return 1
-
-        repeat = len(needed)
-        while True:
-            perms = product(needed, repeat=repeat)
-            for i in perms:
-                if self.verify(i, line):
-                    print(f"{line=}, {repeat=}")
-                    return repeat
-            repeat += 1
-
     def min_sol(self, line):
-        sol = line[:2]
-        while len(sol) < len(line):
-            if self.verify(sol, line):
-                return len(sol)
-            sol += line[len(sol)]
+        for length in range(1, len(line) + 1):
+            if self.possible(length, line):
+                return length
+        raise ValueError
 
     def part1(self):
         lines = self.parse_as_lines()
         instructions = 0
         for line in lines:
-            instructions += self.min_instructions(line)
+            instructions += self.min_sol(line)
 
         return instructions
 
