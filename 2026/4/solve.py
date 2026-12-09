@@ -7,7 +7,6 @@ from helpers.solver_base import SolverBase
 class Solver(SolverBase):
     def __init__(self, test=False):
         self.test = test
-        self.min_sol = 9999
 
     def verify(self, instruction, barcode):
         built = instruction * (len(barcode) // len(instruction) + 1)
@@ -31,34 +30,12 @@ class Solver(SolverBase):
                     return repeat
             repeat += 1
 
-    def has_solutions(self, sol, line):
-        while len(sol) <= min(self.min_sol, len(line) // 2):
-            if self.verify(sol, line):
-                self.min_sol = len(sol)
-                return True
-            sol += line[len(sol)]
-        return False
-
-    def min_instructions_left(self, line):
-        needed = set(list(line.replace("?", "")))
-
-        if len(needed) <= 1:
-            return 1
-
-        potential = list(needed)
-        while potential:
-            sol = potential.pop(0)
-
-            if not self.has_solutions(sol, line):
-                continue
-            print(sol, self.min_sol)
+    def min_sol(self, line):
+        sol = line[:2]
+        while len(sol) < len(line):
             if self.verify(sol, line):
                 return len(sol)
-            for i in needed:
-                if self.has_solutions(sol + i, line):
-                    potential.append(sol + i)
-
-        # todo
+            sol += line[len(sol)]
 
     def part1(self):
         lines = self.parse_as_lines()
@@ -73,7 +50,7 @@ class Solver(SolverBase):
         for i in self.parse_as_lines():
             line += i
 
-        return self.min_instructions_left(line)
+        return self.min_sol(line)
 
 
 if __name__ == "__main__":
