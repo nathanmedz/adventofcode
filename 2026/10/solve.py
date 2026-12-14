@@ -1,15 +1,11 @@
 import argparse
 
+from helpers.solver_base import SolverBase
 
-class Solver:
+
+class Solver(SolverBase):
     def __init__(self, test=False):
         self.test = test
-
-    def parse(self):
-        file = "test.txt" if self.test else "input.txt"
-        with open(file, "r") as f:
-            for line in f.read().strip().split("\n"):
-                yield line
 
     def part1(self):
         pass
